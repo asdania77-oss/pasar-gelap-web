@@ -105,6 +105,7 @@ footer{padding:44px 0 54px;text-align:center;color:var(--muted);font-size:.9rem}
 footer b{color:var(--gold)}
 .final-logo{width:min(250px,64vw);height:auto;display:block;margin:0 auto 10px;filter:drop-shadow(0 12px 28px rgba(245,185,66,.3))}
 footer img{width:54px;height:54px;object-fit:contain;display:block;margin:0 auto 10px;filter:drop-shadow(0 4px 12px rgba(245,185,66,.4))}
+.refbox{max-width:640px;margin:22px auto 0;background:rgba(245,185,66,.12);border:1px solid var(--gold);border-radius:20px;padding:20px;text-align:center}.refbox b.code{font-size:1.6rem;letter-spacing:.18em;color:var(--gold)}.refbox p{color:var(--muted);margin:10px 0 16px}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.rv,.rv-l,.rv-r,.rv-z{opacity:1;transform:none}}
 </style>
 </head>
@@ -130,10 +131,17 @@ footer img{width:54px;height:54px;object-fit:contain;display:block;margin:0 auto
     <h1 class="rv d1">Semua aplikasi<br><span class="g">PASAR GELAP</span></h1>
     <p class="sub rv d2">Satu aplikasi toko untuk beli aplikasi Android &amp; desktop buatan Duha DWDA. Bayar, admin setujui, tombol download dan kode lisensi langsung terbuka di pesananmu.</p>
     <div class="cta rv d3">
-      <a class="btn btn-main" id="dlBtn" href="https://awfrtmtrppmhdsuhdfeg.supabase.co/storage/v1/object/public/app-updates/PasarGelap-Android-1.3.12.apk" download>⬇ Download Aplikasi PASAR GELAP</a>
+      <a class="btn btn-main" id="dlBtn" href="https://awfrtmtrppmhdsuhdfeg.supabase.co/storage/v1/object/public/app-updates/PasarGelap-Android-1.3.13.apk" download>⬇ Download Aplikasi PASAR GELAP</a>
       <a class="btn btn-ghost" href="#aplikasi">Lihat Daftar Aplikasi</a>
     </div>
-    <p class="ver rv d4">Versi terbaru <b id="verName">1.3.12</b> · Android · download langsung · update otomatis di dalam aplikasi</p>
+    <p class="ver rv d4">Versi terbaru <b id="verName">1.3.13</b> · Android · download langsung · update otomatis di dalam aplikasi</p>
+    <div class="refbox" id="refBox" hidden>
+      <div>🎁 Kamu diajak teman pakai PASAR GELAP</div>
+      <div id="refProduct" style="font-weight:700;margin-bottom:8px"></div>
+      <b class="code" id="refCode"></b>
+      <p>Download + install aplikasinya, daftar/login, lalu buka menu <b>Referral &amp; Komisi</b> dan masukkan kode ini supaya install kamu tercatat untuk temanmu.</p>
+      <button class="btn btn-main" id="copyRef" type="button">Salin Kode Referral</button>
+    </div>
 
     <div class="phone rv-z d2" aria-hidden="true">
       <div class="ph"><img src="logo-pg.webp" alt="Logo PASAR GELAP"><div><b>PASAR GELAP</b><br><small style="color:var(--muted)">Pesanan Saya · Selesai</small></div></div>
@@ -200,7 +208,7 @@ footer img{width:54px;height:54px;object-fit:contain;display:block;margin:0 auto
     <img class="final-logo" src="logo-pasar-gelap.webp" alt="Logo PASAR GELAP">
     <h2>Mulai dari PASAR GELAP</h2>
     <p class="lead" style="margin-bottom:28px">Download aplikasinya sekarang, daftar, dan beli aplikasi favoritmu dengan kode lisensi resmi.</p>
-    <a class="btn btn-main" id="dlBtn2" href="https://awfrtmtrppmhdsuhdfeg.supabase.co/storage/v1/object/public/app-updates/PasarGelap-Android-1.3.12.apk" download>⬇ Download Aplikasi PASAR GELAP</a>
+    <a class="btn btn-main" id="dlBtn2" href="https://awfrtmtrppmhdsuhdfeg.supabase.co/storage/v1/object/public/app-updates/PasarGelap-Android-1.3.13.apk" download>⬇ Download Aplikasi PASAR GELAP</a>
   </div>
 
   <footer>
@@ -237,6 +245,23 @@ var io=new IntersectionObserver(function(es){
   es.forEach(function(e){ e.target.classList.toggle('in', e.isIntersecting); });
 },{threshold:.12,rootMargin:'0px 0px -6% 0px'});
 document.querySelectorAll('.rv,.rv-l,.rv-r,.rv-z').forEach(function(el){ io.observe(el); });
+/* referral: kode dari link unik teman (?ref=KODE) */
+(function(){
+  var ref=(new URLSearchParams(location.search).get('ref')||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
+  if(ref.length!==8) return;
+  try{localStorage.setItem('pasarGelapRef',ref);}catch(e){}
+  var produk=new URLSearchParams(location.search).get('produk')||'';
+  if(produk) document.getElementById('refProduct').textContent='Produk yang dibagikan: '+produk.slice(0,120);
+  document.getElementById('refCode').textContent=ref;
+  document.getElementById('refBox').hidden=false;
+  document.getElementById('copyRef').addEventListener('click',function(){
+    var b=this;
+    function done(){b.textContent='Kode Tersalin ✓';}
+    if(navigator.clipboard&&navigator.clipboard.writeText){
+      navigator.clipboard.writeText(ref).then(done).catch(done);
+    }else{done();}
+  });
+})();
 /* tombol download selalu versi terbaru dari server update */
 fetch('https://awfrtmtrppmhdsuhdfeg.supabase.co/storage/v1/object/public/app-updates/version.json?t='+Date.now(),{cache:'no-store'})
  .then(function(r){return r.json();})
