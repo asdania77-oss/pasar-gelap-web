@@ -5,6 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>PASAR GELAP — Toko Aplikasi & Barang Digital Duha DWDA</title>
 <meta name="description" content="Download aplikasi PASAR GELAP langsung. Beli aplikasi Duha DWDA, dapat kode lisensi otomatis. Struktur aplikasi dan roadmap mitra bagi hasil.">
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="apple-touch-icon" href="favicon.png">
+<meta property="og:title" content="PASAR GELAP — Toko Aplikasi Duha DWDA">
+<meta property="og:description" content="Download aplikasi PASAR GELAP langsung, beli aplikasi dan dapat kode lisensi otomatis.">
+<meta property="og:image" content="https://asdania77-oss.github.io/pasar-gelap-web/logo-pasar-gelap.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://asdania77-oss.github.io/pasar-gelap-web/logo-pasar-gelap.png">
 <style>
 :root{
   --bg:#0b0714; --bg2:#150d2b; --card:#1c1238; --card2:#241747;
@@ -26,15 +33,16 @@ a{color:inherit;text-decoration:none}
 .d1{transition-delay:.08s}.d2{transition-delay:.16s}.d3{transition-delay:.24s}.d4{transition-delay:.32s}
 /* header */
 header{position:sticky;top:0;z-index:50;backdrop-filter:blur(14px);background:rgba(11,7,20,.78);border-bottom:1px solid var(--line)}
-.nav{display:flex;align-items:center;gap:14px;padding:12px 0}
-.nav img{width:42px;height:42px;border-radius:12px;object-fit:cover;box-shadow:0 0 0 1px var(--line),0 6px 18px rgba(0,0,0,.5)}
+.nav{display:flex;align-items:center;gap:14px;padding:12px 20px}
+.nav img{width:46px;height:46px;object-fit:contain;filter:drop-shadow(0 4px 12px rgba(245,185,66,.45))}
 .brand{font-weight:900;letter-spacing:.14em;font-size:1.05rem}
 .brand span{color:var(--gold)}
 .nav nav{margin-left:auto;display:flex;gap:20px;font-size:.92rem;color:var(--muted)}
 .nav nav a:hover{color:var(--gold)}
 @media(max-width:640px){.nav nav{display:none}}
 /* hero */
-.hero{padding:74px 0 60px;text-align:center;position:relative}
+.hero{padding:44px 0 60px;text-align:center;position:relative}
+.hero-logo{width:min(330px,78vw);height:auto;display:block;margin:0 auto 8px;filter:drop-shadow(0 14px 34px rgba(245,185,66,.28)) drop-shadow(0 8px 26px rgba(74,222,128,.22));animation:float 5.5s ease-in-out infinite}
 .badge{display:inline-block;padding:6px 16px;border:1px solid var(--line);border-radius:999px;color:var(--gold);font-size:.82rem;letter-spacing:.18em;text-transform:uppercase;background:rgba(245,185,66,.07)}
 h1{font-size:clamp(2.6rem,8vw,5rem);line-height:1.02;font-weight:950;letter-spacing:.01em;margin:22px 0 14px}
 h1 .g{background:linear-gradient(92deg,var(--gold),var(--gold2) 55%,var(--violet));-webkit-background-clip:text;background-clip:text;color:transparent}
@@ -50,7 +58,7 @@ h1 .g{background:linear-gradient(92deg,var(--gold),var(--gold2) 55%,var(--violet
 .phone{margin:52px auto 0;max-width:330px;background:linear-gradient(165deg,var(--card2),var(--card));border:1px solid var(--line);border-radius:36px;padding:22px 20px 26px;box-shadow:0 40px 90px rgba(0,0,0,.6);animation:float 5.5s ease-in-out infinite;text-align:left}
 @keyframes float{0%,100%{transform:translateY(0) rotate(-.6deg)}50%{transform:translateY(-14px) rotate(.6deg)}}
 .phone .ph{display:flex;align-items:center;gap:10px;margin-bottom:16px}
-.phone .ph img{width:38px;height:38px;border-radius:10px;object-fit:cover}
+.phone .ph img{width:42px;height:42px;object-fit:contain;filter:drop-shadow(0 3px 8px rgba(245,185,66,.4))}
 .phone .row{display:flex;justify-content:space-between;align-items:center;background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.07);border-radius:14px;padding:11px 14px;margin-bottom:10px;font-size:.92rem}
 .phone .row b{color:var(--gold)}
 .phone .lic{background:linear-gradient(92deg,rgba(45,212,191,.16),rgba(139,92,246,.16));border:1px solid rgba(45,212,191,.4);border-radius:14px;padding:12px 14px;font-size:.9rem}
@@ -77,6 +85,7 @@ h2{font-size:clamp(1.8rem,4.6vw,2.7rem);font-weight:920;text-align:center;margin
 .app{display:flex;gap:14px;align-items:center;background:linear-gradient(155deg,var(--card2),var(--card));border:1px solid rgba(255,255,255,.08);border-radius:18px;padding:18px;transition:transform .3s ease,border-color .3s ease}
 .app:hover{transform:translateY(-5px) scale(1.015);border-color:var(--line)}
 .app .ai{flex:0 0 52px;height:52px;border-radius:15px;display:flex;align-items:center;justify-content:center;font-size:1.5rem;background:linear-gradient(140deg,rgba(245,185,66,.2),rgba(139,92,246,.25));border:1px solid var(--line)}
+.app .ai img{width:46px;height:46px;object-fit:contain}
 .app h3{font-size:1rem;line-height:1.3}
 .app p{color:var(--muted);font-size:.85rem}
 /* roadmap */
@@ -94,13 +103,15 @@ h2{font-size:clamp(1.8rem,4.6vw,2.7rem);font-weight:920;text-align:center;margin
 .final h2{margin-top:0}
 footer{padding:44px 0 54px;text-align:center;color:var(--muted);font-size:.9rem}
 footer b{color:var(--gold)}
+.final-logo{width:min(250px,64vw);height:auto;display:block;margin:0 auto 10px;filter:drop-shadow(0 12px 28px rgba(245,185,66,.3))}
+footer img{width:54px;height:54px;object-fit:contain;display:block;margin:0 auto 10px;filter:drop-shadow(0 4px 12px rgba(245,185,66,.4))}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.rv,.rv-l,.rv-r,.rv-z{opacity:1;transform:none}}
 </style>
 </head>
 <body>
 <header>
   <div class="wrap nav">
-    <img src="logo.webp" alt="Logo DWDA DEV">
+    <img src="logo-pg.webp" alt="Logo PASAR GELAP">
     <div class="brand">PASAR <span>GELAP</span></div>
     <nav>
       <a href="#struktur">Struktur</a>
@@ -114,17 +125,18 @@ footer b{color:var(--gold)}
 <div class="wrap">
   <!-- HERO -->
   <div class="hero">
+    <img class="hero-logo" src="logo-pasar-gelap.webp" alt="Logo PASAR GELAP">
     <span class="badge rv">Toko Aplikasi Duha DWDA</span>
     <h1 class="rv d1">Semua aplikasi<br><span class="g">PASAR GELAP</span></h1>
     <p class="sub rv d2">Satu aplikasi toko untuk beli aplikasi Android &amp; desktop buatan Duha DWDA. Bayar, admin setujui, tombol download dan kode lisensi langsung terbuka di pesananmu.</p>
     <div class="cta rv d3">
-      <a class="btn btn-main" id="dlBtn" href="https://awfrtmtrppmhdsuhdfeg.supabase.co/storage/v1/object/public/app-updates/PasarGelap-Android-1.3.6.apk" download>⬇ Download Aplikasi PASAR GELAP</a>
+      <a class="btn btn-main" id="dlBtn" href="https://awfrtmtrppmhdsuhdfeg.supabase.co/storage/v1/object/public/app-updates/PasarGelap-Android-1.3.12.apk" download>⬇ Download Aplikasi PASAR GELAP</a>
       <a class="btn btn-ghost" href="#aplikasi">Lihat Daftar Aplikasi</a>
     </div>
-    <p class="ver rv d4">Versi terbaru <b id="verName">1.3.6</b> · Android · download langsung, tanpa buka repo · update otomatis di dalam aplikasi</p>
+    <p class="ver rv d4">Versi terbaru <b id="verName">1.3.12</b> · Android · download langsung · update otomatis di dalam aplikasi</p>
 
     <div class="phone rv-z d2" aria-hidden="true">
-      <div class="ph"><img src="logo.webp" alt=""><div><b>PASAR GELAP</b><br><small style="color:var(--muted)">Pesanan Saya · Selesai</small></div></div>
+      <div class="ph"><img src="logo-pg.webp" alt="Logo PASAR GELAP"><div><b>PASAR GELAP</b><br><small style="color:var(--muted)">Pesanan Saya · Selesai</small></div></div>
       <div class="row"><span>🛒 Keranjang dicentang semua</span><b>Ongkir 1×</b></div>
       <div class="row"><span>💳 QRIS / Transfer Bank</span><b>Lunas ✓</b></div>
       <div class="row"><span>⬇ Download Aplikasi</span><b>Terbuka</b></div>
@@ -145,7 +157,7 @@ footer b{color:var(--gold)}
       <div class="card rv"><span class="ic">💬</span><h3>Chat Pembeli–Penjual</h3><p>Tanya produk langsung dari halaman detail, kartu produk ikut tampil di dalam chat. Notifikasi aplikasi dan WhatsApp untuk pesanan baru.</p></div>
       <div class="card rv d1"><span class="ic">🧾</span><h3>Pesanan Saya</h3><p>Tab Semua, Diproses, Selesai, Batal. Sesi dan keranjang terpisah per user, data selalu terupdate mengikuti server.</p></div>
       <div class="card rv d2"><span class="ic">🛠️</span><h3>Panel Admin</h3><p>Kelola produk &amp; aplikasi, harga, gambar, URL download, sakelar pembayaran, lisensi pembeli, pengunjung, dan pelanggan terdaftar.</p></div>
-      <div class="card rv d3"><span class="ic">🔄</span><h3>Update Otomatis</h3><p>Release aplikasi terbaru otomatis memperbarui versi dan link download di dalam PASAR GELAP. Aplikasi terpasang juga update sendiri di dalam aplikasi.</p></div>
+      <div class="card rv d3"><span class="ic">🔄</span><h3>Update Otomatis</h3><p>Versi aplikasi terbaru otomatis memperbarui versi dan link download di dalam PASAR GELAP. Aplikasi terpasang juga update sendiri di dalam aplikasi.</p></div>
     </div>
   </section>
 
@@ -185,12 +197,14 @@ footer b{color:var(--gold)}
   </section>
 
   <div class="final rv-z">
+    <img class="final-logo" src="logo-pasar-gelap.webp" alt="Logo PASAR GELAP">
     <h2>Mulai dari PASAR GELAP</h2>
     <p class="lead" style="margin-bottom:28px">Download aplikasinya sekarang, daftar, dan beli aplikasi favoritmu dengan kode lisensi resmi.</p>
-    <a class="btn btn-main" id="dlBtn2" href="https://awfrtmtrppmhdsuhdfeg.supabase.co/storage/v1/object/public/app-updates/PasarGelap-Android-1.3.6.apk" download>⬇ Download Aplikasi PASAR GELAP</a>
+    <a class="btn btn-main" id="dlBtn2" href="https://awfrtmtrppmhdsuhdfeg.supabase.co/storage/v1/object/public/app-updates/PasarGelap-Android-1.3.12.apk" download>⬇ Download Aplikasi PASAR GELAP</a>
   </div>
 
   <footer>
+    <img src="logo-pg.webp" alt="Logo PASAR GELAP">
     <b>PASAR GELAP</b> · dibuat oleh Duha / DWDA DEV · Lombok, Indonesia<br>
     Aplikasi Android native · update &amp; lisensi otomatis di dalam aplikasi
   </footer>
@@ -198,7 +212,7 @@ footer b{color:var(--gold)}
 
 <script>
 var APPS=[
- ["🛒","PASAR GELAP","Toko aplikasi & barang digital"],
+ ["logo-pg.webp","PASAR GELAP","Toko aplikasi & barang digital"],
  ["⬇️","DWD Downloader","Download video dari tautan, pratinjau dulu"],
  ["🌐","Rust Browser","Browser Android cepat, adblock, fitur premium"],
  ["👥","DWD Clone & Hide","Ruang ganda profil kerja + brankas PIN"],
@@ -215,7 +229,7 @@ var box=document.getElementById('appList');
 APPS.forEach(function(a,i){
   var d=document.createElement('div');
   d.className='app rv'+(i%4?' d'+(i%4):'');
-  d.innerHTML='<div class="ai">'+a[0]+'</div><div><h3>'+a[1]+'</h3><p>'+a[2]+'</p></div>';
+  d.innerHTML='<div class="ai">'+(a[0].endsWith('.webp')?'<img src="'+a[0]+'" alt="Logo PASAR GELAP">':a[0])+'</div><div><h3>'+a[1]+'</h3><p>'+a[2]+'</p></div>';
   box.appendChild(d);
 });
 /* animasi scroll dua arah: masuk tampil, keluar sembunyi lagi */
