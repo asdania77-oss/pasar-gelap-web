@@ -167,6 +167,8 @@ function ratingMeta(p){
 function cardHtml(p){
   let btn;
   if (!p.is_active) btn = `<button class="btn block" disabled>Tidak Tersedia</button>`;
+  else if (isFreeApp(p) && mobileAndroidDownload(p))
+    btn = `<a class="btn block" href="${APP_DOWNLOAD}">Download</a>`;
   else if (isFreeApp(p)) btn = `<button class="btn block" data-act="free-dl" data-id="${esc(p.id)}">Download</button>`;
   else if (isApp(p)) btn = `<button class="btn block" data-act="buy" data-id="${esc(p.id)}">Beli</button>`;
   else btn = `<button class="btn block" data-act="add-cart" data-id="${esc(p.id)}">+ Keranjang</button>`;
@@ -268,6 +270,21 @@ const isMobileDevice = () =>
       && Math.min(window.innerWidth, window.innerHeight) <= 540);
 const canInstallDesktop = () =>
   !!installPrompt && !installed() && !isMobileDevice();
+/* Aturan download di browser HP (perintah pengguna 2027-01-01 sore):
+   semua tombol download aplikasi Android langsung mengunduh APK
+   PASAR GELAP itu sendiri, kecuali aplikasi desktop (file .exe)
+   tetap mengunduh file desktop-nya. Aplikasi Android dikenali dari
+   package_name / license_app_key yang terisi; aplikasi desktop
+   (mis. TikTok Rust Lite Studio) tidak punya keduanya karena desktop
+   tidak ditanam lisensi. Di desktop tombol download tetap aslinya.
+   Aplikasi PASAR GELAP Android sendiri tidak diubah: di dalam
+   aplikasi download tetap di dalam aplikasi tanpa browser. */
+const isAndroidApp = (p) => isApp(p)
+  && (!!String(p.package_name||"").trim()
+      || !!String(p.license_app_key||"").trim());
+const mobileAndroidDownload = (p) => isMobileDevice() && isAndroidApp(p);
+const isDesktopFileUrl = (url) =>
+  /\.(exe|msi)$/i.test(String(url||"").split(/[?#]/)[0]);
 function markDevice(){
   const m = isMobileDevice();
   document.documentElement.classList.toggle("is-mobile", m);
@@ -278,7 +295,11 @@ markDevice();
 let lastMobile = isMobileDevice();
 window.addEventListener("resize", ()=>{
   const m = markDevice();
-  if (m !== lastMobile){ lastMobile = m; renderChrome(); }
+  if (m !== lastMobile){
+    lastMobile = m;
+    // Tombol download ikut perangkat, jadi halaman dirender ulang.
+    if (S.loaded) router(); else renderChrome();
+  }
 });
 function cartCount(){ return S.cart.reduce((a,i)=>a+num(i.qty),0); }
 /* Navbar bawah khusus HP/Android: Beranda, Keranjang, Pesanan,
@@ -532,22 +553,31 @@ function addToCart(p, variant="", qty=1, silent=false){
 }
 async function freeDownload(p){
   if (!p.is_active){ toast("Aplikasi ini tidak tersedia"); return; }
+  // Di browser HP, aplikasi Android langsung ke APK PASAR GELAP.
+  if (mobileAndroidDownload(p)){ window.open(APP_DOWNLOAD, "_blank"); return; }
   toast("Menyiapkan download " + p.name + "…");
   try{
     const v = await rpc("get_free_app_download", { p_product_id: p.id });
     const url = typeof v === "string" ? v
       : (v && (v.download_url || v.url)) || "";
     if (!url) throw new Error("link download tidak diterima dari server");
-    window.open(url, "_blank");
+    // Cadangan bila data package/lisensi kosong: di HP, file selain
+    // desktop (.exe/.msi) tetap diarahkan ke APK PASAR GELAP.
+    window.open(isMobileDevice() && !isDesktopFileUrl(url)
+      ? APP_DOWNLOAD : url, "_blank");
   }catch(e){ toast("Error: " + e.message); }
 }
 async function paidDownload(productId){
+  const p = prodById(productId);
+  // Di browser HP, aplikasi Android langsung ke APK PASAR GELAP.
+  if (p && mobileAndroidDownload(p)){ window.open(APP_DOWNLOAD, "_blank"); return; }
   try{
     const v = await rpc("get_app_download", { p_product_id: productId });
     const url = typeof v === "string" ? v
       : (v && (v.download_url || v.url)) || "";
     if (!url) throw new Error("link download tidak diterima dari server");
-    window.open(url, "_blank");
+    window.open(isMobileDevice() && !isDesktopFileUrl(url)
+      ? APP_DOWNLOAD : url, "_blank");
   }catch(e){ toast("Error: " + e.message); }
 }
 document.addEventListener("click", (e)=>{
@@ -595,6 +625,8 @@ async function viewDetail(id){
       <div class="rowflex" style="margin:20px 0">
         ${!p.is_active
           ? `<button class="btn" disabled>Tidak Tersedia</button>`
+          : isFreeApp(p) && mobileAndroidDownload(p)
+            ? `<a class="btn" href="${APP_DOWNLOAD}">Download Aplikasi</a>`
           : isFreeApp(p)
             ? `<button class="btn" id="d-free">Download Aplikasi</button>`
             : `<button class="btn" id="d-buy">${isApp(p)?"Beli Sekarang":"Beli Sekarang"}</button>
@@ -1050,8 +1082,13 @@ function wireOrderActions(o, admin=false){
   const btns = [];
   for (const i of o.items){
     if (i.product_type !== "aplikasi") continue;
-    if (downloadUnlocked(o))
-      btns.push(`<button class="btn sm" data-dl="${esc(i.product_id)}">Download ${esc(i.name)}</button>`);
+    if (downloadUnlocked(o)){
+      const prod = prodById(i.product_id);
+      if (prod && mobileAndroidDownload(prod))
+        btns.push(`<a class="btn sm" href="${APP_DOWNLOAD}">Download ${esc(i.name)}</a>`);
+      else
+        btns.push(`<button class="btn sm" data-dl="${esc(i.product_id)}">Download ${esc(i.name)}</button>`);
+    }
     else if (o.status !== "Dibatalkan")
       btns.push(`<button class="btn sm ghost" disabled title="Menunggu admin setujui pembayaran">🔒 Download ${esc(i.name)}</button>`);
   }

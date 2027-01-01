@@ -1,7 +1,7 @@
 // Service worker PASAR GELAP: cache kulit aplikasi saja.
 // Data toko selalu diambil segar dari server (tidak di-cache),
 // supaya harga/stok/pesanan tidak basi.
-const CACHE = "pasar-gelap-web-v2";
+const CACHE = "pasar-gelap-web-v3";
 const SHELL = [
   "./", "./index.html", "./style.css", "./app.js",
   "./manifest.webmanifest", "./favicon.png",
