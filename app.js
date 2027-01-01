@@ -256,7 +256,67 @@ async function loadRole(){
 let installPrompt = null;
 const installed = () => window.matchMedia("(display-mode: standalone)").matches
   || window.navigator.standalone === true;
+/* Deteksi HP: user-agent mobile ATAU layar sempit. Tombol Install
+   desktop wajib sembunyi di HP; tombol Download Aplikasi Android
+   tetap tampil. Kelas is-mobile/is-desktop di <html> dipakai CSS. */
+const isMobileDevice = () =>
+  /Android|iPhone|iPod|Windows Phone|webOS|BlackBerry|IEMobile|Opera Mini/i
+    .test(navigator.userAgent || "")
+  || (navigator.userAgentData && navigator.userAgentData.mobile === true)
+  || window.innerWidth <= 820
+  || (window.matchMedia("(pointer:coarse)").matches
+      && Math.min(window.innerWidth, window.innerHeight) <= 540);
+const canInstallDesktop = () =>
+  !!installPrompt && !installed() && !isMobileDevice();
+function markDevice(){
+  const m = isMobileDevice();
+  document.documentElement.classList.toggle("is-mobile", m);
+  document.documentElement.classList.toggle("is-desktop", !m);
+  return m;
+}
+markDevice();
+let lastMobile = isMobileDevice();
+window.addEventListener("resize", ()=>{
+  const m = markDevice();
+  if (m !== lastMobile){ lastMobile = m; renderChrome(); }
+});
 function cartCount(){ return S.cart.reduce((a,i)=>a+num(i.qty),0); }
+/* Navbar bawah khusus HP/Android: Beranda, Keranjang, Pesanan,
+   Pesan, Daftar/Akun. Link dan badge memakai data yang sama persis
+   dengan tombol header desktop (routing hash yang sudah ada).
+   Tampil/sembunyi diatur CSS: hanya kelas is-mobile atau lebar
+   layar ≤820px, desktop tidak pernah melihatnya. */
+const BNAV_ICONS = {
+  beranda: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M9.5 21v-6h5v6"/></svg>`,
+  keranjang: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h2l2.4 11.2a1.8 1.8 0 0 0 1.8 1.4h7.9a1.8 1.8 0 0 0 1.8-1.4L20.5 8H6"/><circle cx="10" cy="20.5" r="1.3"/><circle cx="17.5" cy="20.5" r="1.3"/></svg>`,
+  pesanan: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12a1 1 0 0 1 1 1v17l-2.3-1.6L14.4 21l-2.4-1.6L9.6 21l-2.3-1.6L5 21V4a1 1 0 0 1 1-1z"/><path d="M9 8h6M9 12h6"/></svg>`,
+  pesan: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.5 8.5 0 0 1-12.4 7.5L3 21l2-5.6A8.5 8.5 0 1 1 21 11.5z"/></svg>`,
+  akun: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-3.5 4.5-5 8-5s6.5 1.5 8 5"/></svg>`,
+};
+function renderBottomNav(route){
+  const el = $("#bottomnav");
+  if (!el) return;
+  const seg = (route || "#/").slice(1).split("?")[0].split("/").filter(Boolean)[0] || "";
+  const active =
+    seg === "keranjang" || seg === "checkout" ? "keranjang"
+    : seg === "pesanan" ? "pesanan"
+    : seg === "chat" ? "pesan"
+    : seg === "akun" || seg === "masuk" || seg === "daftar" || seg === "lupa" ? "akun"
+    : seg === "" || seg === "kategori" || seg === "cari" || seg === "produk" ? "beranda"
+    : "";
+  const item = (key, href, label, badge) =>
+    `<a href="${href}" class="bnav-item${active===key?" on":""}"${active===key?' aria-current="page"':""}>
+       <span class="bnav-ico">${BNAV_ICONS[key]}${badge?`<span class="badge-n">${badge}</span>`:""}</span>
+       <span class="bnav-label">${label}</span></a>`;
+  el.innerHTML =
+    item("beranda", "#/", "Beranda", 0)
+    + item("keranjang", "#/keranjang", "Keranjang", cartCount())
+    + item("pesanan", "#/pesanan", "Pesanan", 0)
+    + item("pesan", "#/chat", "Pesan", S.chatUnread)
+    + (loggedIn()
+        ? item("akun", "#/akun", "Akun", 0)
+        : item("akun", "#/daftar", "Daftar", 0));
+}
 function renderChrome(){
   const route = location.hash || "#/";
   const on = (prefix) => route.startsWith(prefix) ? " on" : "";
@@ -266,14 +326,16 @@ function renderChrome(){
       <img src="logo-pg.webp" alt="Logo PASAR GELAP">
       <span><b>PASAR<span>GELAP</span></b><small>Toko Duha DWDA</small></span>
     </a>
+    ${isMobileDevice()
+      ? `<a class="btn-install-header" id="btn-install-app" href="${APP_DOWNLOAD}">⬇ Install Aplikasi</a>`
+      : installed() ? ""
+      : `<button class="btn-install-header" id="btn-install" type="button">⬇ Install ke Desktop</button>`}
     <form class="searchbox" id="search-form">
       <input id="search-input" type="search" placeholder="Cari produk, merek, dan lainnya…"
         value="${esc(new URLSearchParams(route.split("?")[1]||"").get("q")||"")}">
       <button type="submit">Cari</button>
     </form>
     <nav class="topnav">
-      ${installPrompt && !installed()
-        ? `<button id="btn-install" type="button">⬇ Install</button>` : ""}
       <a href="#/keranjang" class="${on("#/keranjang")}">Keranjang
         ${cartCount()?`<span class="badge-n">${cartCount()}</span>`:""}</a>
       <a href="#/pesanan" class="${on("#/pesanan")}">Pesanan</a>
@@ -301,7 +363,10 @@ function renderChrome(){
   });
   const bi = $("#btn-install");
   if (bi) bi.addEventListener("click", async ()=>{
-    if (!installPrompt) return;
+    if (!installPrompt){
+      toast("Klik menu browser (⋮) lalu pilih Install aplikasi / Tambahkan ke desktop");
+      return;
+    }
     installPrompt.prompt();
     const choice = await installPrompt.userChoice.catch(()=>null);
     if (choice && choice.outcome === "accepted"){
@@ -327,12 +392,13 @@ function renderChrome(){
     <div><h4>Aplikasi</h4>
       <a href="${APP_DOWNLOAD}">Download Aplikasi Android</a>
       <a href="#/chat">Chat Penjual</a>
-      ${installPrompt && !installed()
+      ${canInstallDesktop()
         ? `<a href="#" id="foot-install">Install Website Ini</a>` : ""}</div>
   </div>
   <div class="bottom">© Duha DWDA — PASAR GELAP. Aplikasi gratis download langsung tanpa kode lisensi.</div>`;
   const fi = $("#foot-install");
   if (fi) fi.addEventListener("click", (e)=>{ e.preventDefault(); $("#btn-install")?.click(); });
+  renderBottomNav(route);
 }
 function reveal(){
   const io = new IntersectionObserver((es)=>{
@@ -375,7 +441,7 @@ function viewHome(){
       <div class="cta">
         <a class="btn" href="#/kategori?cat=Aplikasi">Lihat Aplikasi</a>
         <a class="btn ghost" href="#/mitra">Jadi Mitra Penjual</a>
-        ${installPrompt && !installed()
+        ${canInstallDesktop()
           ? `<button class="btn green" id="hero-install">⬇ Install ke Desktop</button>` : ""}
       </div>
     </div>
