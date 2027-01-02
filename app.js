@@ -614,7 +614,7 @@ async function viewDetail(id){
       ${priceHtml(p)}
       ${!loggedIn() && !isApp(p) && discountPct(p)>0
         ? `<p class="small muted">Harga promo khusus user login. Tamu membayar harga normal.</p>`:""}
-      <p style="margin:16px 0;white-space:pre-line">${esc(p.description||"")}</p>
+      ${isApp(p) && !isFreeApp(p) && p.is_active         ? `<button class="btn ghost block" id="d-share-top" style="margin:16px 0 12px">Bagikan Produk + Referral Saya</button>            <div class="panel" style="background:#fffdf4;border-color:#d9b84a;margin-bottom:12px">              <p>Dapat komisi dari Bagikan: link ini memakai kode referral kamu.              Teman download + install, daftar/login, lalu klaim kode kamu di menu              Referral &amp; Komisi. Komisi Rp 50.000 per teman. Komisi baru masuk              sesudah teman itu 1x berhasil beli aplikasi (khusus aplikasi, bukan              barang/produk lain), sampai target maksimal dari admin.</p>            </div>            <div class="panel" style="background:#fdf3d0;border-color:#e8d48a;margin-bottom:12px">              <p>Aplikasi digital: tanpa jasa kirim/ongkir. Sesudah pembayaran              disetujui admin, tombol Download Aplikasi terbuka di Pesanan Saya.</p>            </div>            <div class="rowflex" style="justify-content:space-between;margin:14px 0">              <b>Jumlah</b><b style="color:#8a6d00">1 aplikasi (terkunci)</b>            </div>`:""}       <h3 style="margin:16px 0 6px">Deskripsi</h3>       <p style="margin:0 0 16px;white-space:pre-line">${esc(p.description||"")}</p>
       ${p.variants.length?`<div class="field"><label>Varian</label>
         <div class="rowflex" id="variant-row">
         ${p.variants.map(v=>`<button type="button" class="btn sm ${v===variant?"":"ghost"}"
@@ -631,13 +631,13 @@ async function viewDetail(id){
             ? `<button class="btn" id="d-free">Download Aplikasi</button>`
             : `<button class="btn" id="d-buy">${isApp(p)?"Beli Sekarang":"Beli Sekarang"}</button>
                <button class="btn ghost" id="d-cart">+ Keranjang</button>`}
-        <button class="btn ghost" id="d-chat">Chat Penjual</button>
-        ${isApp(p) && !isFreeApp(p) && p.is_active
-          ? `<button class="btn ghost" id="d-share">Bagikan + Referral</button>`:""}
+        <button class="btn ghost" id="d-chat">Chat Penjual tentang Produk Ini</button>
+
+          
       </div>
-      ${isApp(p) && !isFreeApp(p)
-        ? `<p class="small muted">Aplikasi digital tanpa ongkir. Bayar via QRIS/transfer,
-           tombol download + kode lisensi terbuka sesudah admin menyetujui pembayaran.</p>`:""}
+      
+        
+           
       ${isFreeApp(p)
         ? `<p class="small muted">Aplikasi gratis: download langsung tanpa login,
            tanpa bayar, tanpa kode lisensi.</p>`:""}
@@ -669,7 +669,7 @@ async function viewDetail(id){
   };
   const df = $("#d-free"); if (df) df.onclick = ()=>freeDownload(p);
   $("#d-chat").onclick = ()=>openChatForProduct(p);
-  const ds = $("#d-share"); if (ds) ds.onclick = ()=>shareReferral(p);
+  const ds = $("#d-share-top"); if (ds) ds.onclick = ()=>shareReferral(p);
   loadReviews(p);
 }
 async function loadReviews(p){
