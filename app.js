@@ -1611,7 +1611,7 @@ async function viewChat(activeId){
     try{
       await api("POST", "/rest/v1/chat_messages",
         [{ conversation_id:active.id, sender_id:myId(),
-           sender_role:admin?"admin":"buyer", body:text.slice(0,2000) }],
+           sender_role:admin?"admin":"customer", body:text.slice(0,2000) }],
         { headers:{ "Prefer":"return=representation" } });
       viewChat(active.id);
     }catch(err){ toast("Error: " + err.message); }
